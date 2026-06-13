@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: neuropark-backend
+  labels:
+    app: neuropark-backend
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: neuropark-backend
+  template:
+    metadata:
+      labels:
+        app: neuropark-backend
+    spec:
+      containers:
+      - name: backend
+        image: neuropark-backend:latest
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: 1000m
+            memory: 2Gi
+          limits:
+            cpu: 2000m
+            memory: 4Gi
+        env:
+        - name: JWT_SECRET_KEY
+          valueFrom:
+            secretKeyRef:
+              name: neuropark-secrets
+              key: jwt-secret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: neuropark-backend-svc
+spec:
+  selector:
+    app: neuropark-backend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: ClusterIP
